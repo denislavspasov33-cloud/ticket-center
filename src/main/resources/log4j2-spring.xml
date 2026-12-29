@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN">
+    <Properties>
+        <Property name="LOG_DIR">${sys:app.log.dir:-logs}</Property>
+        <Property name="PATTERN">%d{yyyy-MM-dd HH:mm:ss.SSS} %-5level [%t] %c{1.} - %msg%n%throwable</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_OUT">
+            <PatternLayout pattern="${PATTERN}" charset="UTF-8"/>
+        </Console>
+        <!-- Технически журнал на приложението -->
+        <RollingFile name="Application" fileName="${LOG_DIR}/application.log"
+                     filePattern="${LOG_DIR}/application-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${PATTERN}" charset="UTF-8"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+                <SizeBasedTriggeringPolicy size="10 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="30"/>
+        </RollingFile>
+        <!-- Журнал на събитията в системата: кой какво е направил -->
+        <RollingFile name="Audit" fileName="${LOG_DIR}/audit.log"
+                     filePattern="${LOG_DIR}/audit-%d{yyyy-MM}.log.gz">
+            <PatternLayout pattern="%d{yyyy-MM-dd HH:mm:ss} %msg%n" charset="UTF-8"/>
+            <Policies>
+                <TimeBasedTriggeringPolicy/>
+            </Policies>
+        </RollingFile>
+    </Appenders>
+    <Loggers>
+        <Logger name="AUDIT" level="info" additivity="false">
+            <AppenderRef ref="Audit"/>
+            <AppenderRef ref="Console"/>
+        </Logger>
+        <Logger name="bg.tu_varna.sit.ticket_center" level="info"/>
+        <Logger name="io.zonky.test" level="warn"/>
+        <Logger name="org.tribuo" level="warn"/>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="Application"/>
+        </Root>
+    </Loggers>
+</Configuration>
