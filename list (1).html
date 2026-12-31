@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Събития', 'events', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1>Събития</h1><div class="actions"><a class="btn" th:if="${me.organizer}" th:href="@{/events/new}">Ново събитие</a></div></div>
+  <form class="filters" method="get" th:action="@{/events}">
+    <div class="field"><label for="text">Търсене</label><input id="text" name="text" type="search" th:value="${filter.text()}" placeholder="Заглавие, град или място"></div>
+    <div class="field"><label for="type">Вид</label><select id="type" name="type"><option value="">Всички</option><option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == filter.type()}"></option></select></div>
+    <div class="field"><label for="status">Статус</label><select id="status" name="status"><option value="">Всички</option><option th:each="s : ${eventStatuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == filter.status()}"></option></select></div>
+    <button class="btn alt">Покажи</button>
+  </form>
+  <section class="panel">
+    <p class="empty" th:if="${events.items().isEmpty()}">Няма събития, които отговарят на търсенето.</p>
+    <div class="table-wrap" th:unless="${events.items().isEmpty()}"><table th:replace="~{fragments/parts :: eventTable(${events.items()})}"></table></div>
+    <nav th:replace="~{fragments/parts :: pager(${events}, ${listUrl})}"></nav>
+  </section>
+</div>
+</body>
+</html>

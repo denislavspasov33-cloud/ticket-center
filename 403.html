@@ -1,0 +1,8 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Нямате достъп до тази страница</title>
+  <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml"><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body class="login"><div class="panel" style="max-width:480px"><h1 style="margin-bottom:12px">Нямате достъп до тази страница</h1>
+  <p th:if="${message != null and !#strings.isEmpty(message)}" th:text="${message}"></p>
+  <a class="btn" th:href="@{/}">Към началото</a></div></body>
+</html>

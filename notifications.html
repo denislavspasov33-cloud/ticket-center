@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Известия', 'none', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1>Известия</h1>
+    <form th:if="${unread > 0}" th:action="@{/notifications/read-all}" method="post"><button class="btn alt">Отбележи всички като прочетени</button></form></div>
+  <section class="panel">
+    <p class="empty" th:if="${notifications.items().isEmpty()}">Нямате известия.</p>
+    <ul th:replace="~{fragments/parts :: notifications(${notifications.items()})}"></ul>
+    <nav th:replace="~{fragments/parts :: pager(${notifications}, '/notifications')}"></nav>
+  </section>
+</div>
+</body>
+</html>

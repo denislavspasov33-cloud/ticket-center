@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:fragment="page(title, active, content)">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' - Билетен център'">Билетен център</title>
+  <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <script th:src="@{/js/app.js}" defer></script>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" th:href="@{/}"><img th:src="@{/favicon.svg}" alt="">Билетен център</a>
+    <nav class="nav" aria-label="Основно меню" th:if="${me != null}">
+      <a th:href="@{/}" th:attr="aria-current=${active == 'home' ? 'page' : null}">Начало</a>
+      <a th:if="${me.distributor}" th:href="@{/requests}" th:attr="aria-current=${active == 'requests' ? 'page' : null}">Заявки</a>
+      <a th:href="@{/events(status='ACTIVE')}" th:attr="aria-current=${active == 'events' ? 'page' : null}">Събития</a>
+      <a th:href="@{/sales}" th:attr="aria-current=${active == 'sales' ? 'page' : null}">Продажби</a>
+      <a th:if="${me.organizer}" th:href="@{/distributors}" th:attr="aria-current=${active == 'distributors' ? 'page' : null}">Разпространители</a>
+      <a th:if="${me.admin}" th:href="@{/admin/users}" th:attr="aria-current=${active == 'users' ? 'page' : null}">Потребители</a>
+      <a th:href="@{/reports/events}" th:attr="aria-current=${active == 'reports' ? 'page' : null}">Справки</a>
+      <a th:unless="${me.distributor}" th:href="@{/forecast}" th:attr="aria-current=${active == 'forecast' ? 'page' : null}">AI прогноза</a>
+    </nav>
+    <div class="who" th:if="${me != null}">
+      <a th:href="@{/notifications}">Известия<span class="badge" th:if="${unread > 0}" th:text="${unread}">3</span></a>
+      <a th:href="@{/profile}" th:text="${me.fullName}">Име</a>
+      <form th:action="@{/logout}" method="post"><button class="linklike">Изход</button></form>
+    </div>
+  </div>
+</header>
+<main>
+  <div class="msg ok" role="status" th:if="${success}" th:text="${success}"></div>
+  <div class="msg err" role="alert" th:if="${error}" th:text="${error}"></div>
+  <th:block th:replace="${content}"/>
+</main>
+</body>
+</html>

@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${distributor.companyName()}, 'distributors', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1 th:text="${distributor.companyName()}"></h1><p class="sub" th:text="${distributor.description()}"></p></div>
+    <a class="btn alt" th:unless="${me.distributor}" th:href="@{/reports/distributors(distributorId=${distributor.id()})}">Справка за продажбите</a></div>
+  <section class="panel"><dl class="facts">
+    <dt>Рейтинг</dt><dd><span th:replace="~{fragments/parts :: rating(${distributor.rating()})}"></span><span th:if="${distributor.rating().count() == 0}">Още няма оценки</span></dd>
+    <dt>Хонорар</dt><dd th:text="${@fmt.percent(distributor.honorariumPercent())}"></dd>
+    <dt>Лице за контакт</dt><dd th:text="${distributor.fullName()}"></dd><dt>Имейл</dt><dd th:text="${distributor.email()}"></dd>
+    <dt th:if="${distributor.phone()}">Телефон</dt><dd th:if="${distributor.phone()}" th:text="${distributor.phone()}"></dd>
+    <dt>Град</dt><dd th:text="${distributor.city()}"></dd><dt th:if="${distributor.eik()}">ЕИК</dt><dd th:if="${distributor.eik()}" th:text="${distributor.eik()}"></dd></dl></section>
+  <section class="panel"><h2>Последни оценки</h2><p class="empty" th:if="${ratings.isEmpty()}">Още няма оценки.</p>
+    <div class="table-wrap" th:unless="${ratings.isEmpty()}"><table><thead><tr><th>Събитие</th><th>Оценка</th><th>Коментар</th><th>Дата</th></tr></thead>
+      <tbody><tr th:each="r : ${ratings}"><td><span th:text="${r.eventTitle()}"></span><span class="sub" th:text="${r.organizerName()}"></span></td><td class="stars" th:text="${'★ ' + r.score()}"></td><td th:text="${r.comment()}"></td><td class="nowrap" th:text="${@fmt.date(r.createdAt().toLocalDate())}"></td></tr></tbody></table></div></section>
+</div>
+</body>
+</html>

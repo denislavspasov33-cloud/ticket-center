@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${form.role != null and form.role.name() == 'ORGANIZER' ? 'Нов организатор' : 'Нов разпространител'}, 'users', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1 th:text="${form.role != null and form.role.name() == 'ORGANIZER' ? 'Нов организатор' : 'Нов разпространител'}"></h1></div>
+  <section class="panel"><form class="stack" th:action="@{/admin/users/new}" method="post" th:object="${form}" autocomplete="off" novalidate>
+    <div th:replace="~{fragments/parts :: globalErrors}"></div><input type="hidden" th:field="*{role}">
+    <div class="cols"><div th:replace="~{fragments/parts :: field('Потребителско име', 'username', 'text', null)}"></div>
+      <div class="field"><label for="password">Парола</label><input id="password" name="password" type="password" autocomplete="new-password" th:errorclass="fieldError"><p class="hint">Поне 8 знака. Потребителят може да я смени.</p><span class="err-text" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></span></div></div>
+    <th:block th:replace="~{fragments/parts :: profileFields}"/>
+    <div class="actions"><button class="btn">Създай профила</button><a class="btn alt" th:href="@{/admin/users}">Отказ</a></div></form></section>
+</div>
+</body>
+</html>

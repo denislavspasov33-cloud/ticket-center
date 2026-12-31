@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${event.title()}, 'events', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head">
+    <div><h1><span th:text="${event.title()}"></span> <span class="pill" th:classappend="${event.status()}" th:text="${event.status().label}"></span></h1>
+      <p class="sub" th:text="${event.type().label + ' · ' + @fmt.dateTime(event.startsAt()) + ' · ' + event.venue() + ', ' + event.city() + (event.address() == null ? '' : ', ' + event.address())}"></p>
+      <p class="sub small" th:text="${'Организатор: ' + event.organizerName() + ' · най-много ' + @fmt.tickets(event.maxTicketsPerPerson()) + ' на човек'}"></p></div>
+    <div class="actions">
+      <a class="btn" th:if="${canSell}" th:href="@{/events/{id}/sell(id=${event.id()})}">Продай билети</a>
+      <a class="btn alt" th:href="@{/sales(eventId=${event.id()})}">Продажби</a>
+      <a class="btn alt" th:if="${owner and event.onSale()}" th:href="@{/events/{id}/edit(id=${event.id()})}">Редактирай</a>
+      <form th:if="${owner and event.onSale()}" th:action="@{/events/{id}/cancel(id=${event.id()})}" method="post" data-confirm="Да се отмени ли събитието? Продажбата спира и това не може да се върне."><button class="btn danger">Отмени събитието</button></form>
+    </div>
+  </div>
+  <p th:if="${event.description()}" th:text="${event.description()}"></p>
+  <div th:class="${forecast != null ? 'split' : ''}">
+    <section class="panel">
+      <h2>Продажби</h2>
+      <dl class="stats compact">
+        <div><dt th:text="${'от ' + @fmt.count(event.capacity()) + ' места'}"></dt><dd th:text="${@fmt.count(event.sold())}"></dd></div>
+        <div><dt>запълване</dt><dd th:text="${event.soldPercent() + ' %'}"></dd></div>
+        <div><dt>свободни</dt><dd th:text="${@fmt.count(event.free())}"></dd></div>
+      </dl>
+    </section>
+    <section class="panel" th:if="${forecast != null}">
+      <h2>AI прогноза за деня на събитието</h2>
+      <p class="big" th:text="${@fmt.tickets(forecast.predictedTickets())}"></p>
+      <p class="muted" th:text="${forecast.predictedPercent() + ' % от местата, обичайна грешка ± ' + @fmt.count(forecast.typicalError()) + ' · приход около ' + @fmt.roughMoney(forecast.predictedRevenue())}"></p>
+      <span class="pill" th:classappend="${forecast.outlook()}" th:text="${forecast.outlook().label}"></span>
+    </section>
+  </div>
+  <section class="panel">
+    <h2>Места и цени</h2>
+    <div class="table-wrap"><table><thead><tr><th>Вид</th><th>Разположение</th><th class="num">Цена</th><th class="num">Места</th><th class="num">Продадени</th><th class="num">Свободни</th></tr></thead>
+      <tbody><tr th:each="c : ${event.categories()}"><td th:text="${c.name()}"></td>
+        <td th:text="${c.seated() ? c.rowCount() + ' реда по ' + c.seatsPerRow() + ' места' : 'Без номера'}"></td>
+        <td class="num" th:text="${@fmt.money(c.price())}"></td><td class="num" th:text="${@fmt.count(c.capacity())}"></td>
+        <td class="num" th:text="${@fmt.count(c.sold())}"></td><td class="num" th:text="${@fmt.count(c.free())}"></td></tr></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2 th:text="${me.distributor ? 'Моята заявка' : 'Разпространители'}"></h2>
+    <div class="table-wrap"><table><thead><tr><th>Разпространител</th><th>Заявка</th><th class="num">Хонорар</th><th class="num">Продадени билети</th><th th:unless="${event.onSale()}">Оценка</th></tr></thead>
+      <tbody><tr th:each="d : ${event.distributors()}"><td><a th:href="@{/distributors/{id}(id=${d.distributorId()})}" th:text="${d.name()}"></a></td>
+        <td><span class="pill" th:classappend="${d.status()}" th:text="${d.status().label}"></span></td>
+        <td class="num" th:text="${@fmt.percent(d.honorariumPercent())}"></td><td class="num" th:text="${@fmt.count(d.ticketsSold())}"></td>
+        <td th:unless="${event.onSale()}">
+          <form class="inline-form" th:if="${owner and event.status().name() == 'COMPLETED' and (d.status().name() == 'ACCEPTED' or d.status().name() == 'WITHDRAWN')}" th:action="@{/events/{id}/distributors/{d}/rating(id=${event.id()},d=${d.distributorId()})}" method="post">
+            <select name="score" required th:attr="aria-label=${'Оценка за ' + d.name()}"><option value="">Оценка</option><option th:each="s : ${#numbers.sequence(5, 1, -1)}" th:value="${s}" th:text="${'★ ' + s}" th:selected="${s == d.score()}"></option></select>
+            <input name="comment" maxlength="500" placeholder="Коментар" th:attr="aria-label=${'Коментар за ' + d.name()}">
+            <button class="btn alt sm" th:text="${d.score() == null ? 'Оцени' : 'Промени'}"></button></form>
+          <span class="stars" th:if="${!owner and d.score() != null}" th:text="${'★ ' + d.score()}"></span></td></tr></tbody></table></div>
+  </section>
+</div>
+</body>
+</html>

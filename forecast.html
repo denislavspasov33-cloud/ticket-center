@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('AI прогноза', 'forecast', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1>AI прогноза за продажбите</h1><p class="sub">Колко билета се очаква да са продадени до началото на всяко събитие, според досегашните продажби и историята.</p></div></div>
+  <section class="panel" th:if="${quality == null}">
+    <p class="empty" th:if="${training}">Моделът се обучава в момента. Отнема под минута - презаредете страницата след малко.</p>
+    <p class="empty" th:unless="${training}">Моделът още не е обучен. Нужни са повече приключили събития, от които да се учи.</p>
+  </section>
+  <section class="panel" th:if="${quality != null}">
+    <p class="empty" th:if="${rows.isEmpty()}">Няма събития в продажба.</p>
+    <div class="table-wrap" th:unless="${rows.isEmpty()}"><table><thead><tr><th>Събитие</th><th>Начало</th><th class="num">Продадени сега</th><th class="num">Прогноза</th><th class="num">Очакван приход</th><th>Оценка</th></tr></thead>
+      <tbody><tr th:each="r : ${rows}"><td><a th:href="@{/events/{id}(id=${r.event().id()})}" th:text="${r.event().title()}"></a><span class="sub" th:text="${r.event().type().label + ' · ' + r.event().city()}"></span></td><td class="nowrap" th:text="${@fmt.dateTime(r.event().startsAt())}"></td>
+        <td class="num"><span th:text="${@fmt.count(r.forecast().soldNow()) + ' / ' + @fmt.count(r.forecast().capacity())}"></span><span class="sub" th:text="${r.event().soldPercent() + ' %'}"></span></td>
+        <td class="num"><span th:text="${@fmt.count(r.forecast().predictedTickets()) + ' ± ' + @fmt.count(r.forecast().typicalError())}"></span><span class="sub" th:text="${r.forecast().predictedPercent() + ' %'}"></span></td>
+        <td class="num" th:text="${@fmt.roughMoney(r.forecast().predictedRevenue())}"></td><td><span class="pill" th:classappend="${r.forecast().outlook()}" th:text="${r.forecast().outlook().label}"></span></td></tr></tbody></table></div>
+    <nav th:replace="~{fragments/parts :: pager(${events}, '/forecast')}"></nav>
+  </section>
+  <section class="panel" th:if="${quality != null}">
+    <h2>Колко точен е моделът</h2>
+    <p class="muted" th:text="${'Случайна гора (Random Forest), обучена на ' + @fmt.dateTime(quality.trainedAt()) + '. Проверена е с ' + quality.testEvents() + ' събития, които не е виждала.'}"></p>
+    <dl class="stats compact"><div><dt>средна грешка, п.п.</dt><dd th:text="${@fmt.decimal(quality.meanAbsoluteError())}"></dd></div><div><dt>грешка без модел, п.п.</dt><dd th:text="${@fmt.decimal(quality.baselineError())}"></dd></div></dl>
+    <h3>Според оставащите дни</h3><table><thead><tr><th>Дни до събитието</th><th class="num">С модел</th><th class="num">Без модел</th></tr></thead><tbody><tr th:each="h : ${quality.errorByDaysLeft()}"><td th:text="${h.daysLeft()}"></td><td class="num" th:text="${@fmt.decimal(h.modelError())}"></td><td class="num" th:text="${@fmt.decimal(h.baselineError())}"></td></tr></tbody></table>
+    <p class="muted small" style="margin-top:14px">Грешката е в процентни пунктове от местата: 5 п.п. при 200 места са 10 билета. „Без модел“ означава да се приеме обичайното запълване за вида събитие.</p>
+  </section>
+</div>
+</body>
+</html>

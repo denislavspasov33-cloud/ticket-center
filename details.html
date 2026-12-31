@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${'Продажба № ' + sale.id()}, 'sales', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1 th:text="${'Продажба № ' + sale.id()}"></h1><p class="sub" th:text="${@fmt.dateTime(sale.soldAt()) + ' · ' + sale.distributorName()}"></p></div>
+    <div class="actions"><button class="btn" type="button" data-print>Отпечатай билетите</button>
+      <a class="btn alt" th:if="${me.distributor}" th:href="@{/events/{id}/sell(id=${sale.eventId()})}">Нова продажба</a></div></div>
+  <section class="panel"><dl class="facts">
+    <dt>Събитие</dt><dd><a th:href="@{/events/{id}(id=${sale.eventId()})}" th:text="${sale.eventTitle()}"></a></dd>
+    <dt>Кога и къде</dt><dd th:text="${@fmt.dateTime(sale.eventStartsAt()) + ', ' + sale.eventVenue() + ', ' + sale.eventCity()}"></dd>
+    <dt>Купувач</dt><dd th:text="${sale.buyerName() + ', ' + sale.buyerEmail() + (sale.buyerPhone() == null ? '' : ', ' + sale.buyerPhone())}"></dd>
+    <dt>Сума</dt><dd th:text="${@fmt.money(sale.totalAmount())}"></dd>
+    <dt>Хонорар</dt><dd th:text="${@fmt.money(sale.honorariumAmount())}"></dd></dl></section>
+  <div class="tickets">
+    <article class="ticket" th:each="t : ${sale.tickets()}"><div><strong th:text="${sale.eventTitle()}"></strong>
+        <p class="muted small" th:text="${@fmt.dateTime(sale.eventStartsAt()) + ', ' + sale.eventVenue() + ', ' + sale.eventCity()}"></p>
+        <p class="place" th:text="${t.categoryName() + (t.row() == null ? '' : ', ред ' + t.row() + ', място ' + t.seat())}"></p>
+        <span class="code" th:text="${t.code()}"></span></div>
+      <div><strong th:text="${@fmt.money(t.price())}"></strong></div></article>
+  </div>
+</div>
+</body>
+</html>

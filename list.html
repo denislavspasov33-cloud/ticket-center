@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Продажби', 'sales', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1>Продажби</h1><p class="sub" th:if="${eventId != null}"><a th:href="@{/events/{id}(id=${eventId})}" th:text="${event.title()}"></a> · <a th:href="@{/sales}">всички продажби</a></p></div></div>
+  <section class="panel">
+    <p class="empty" th:if="${sales.items().isEmpty()}">Още няма продажби.</p>
+    <div class="table-wrap" th:unless="${sales.items().isEmpty()}"><table><thead><tr><th>№</th><th>Кога</th><th>Събитие</th><th>Купувач</th><th th:unless="${me.distributor}">Разпространител</th><th class="num">Билети</th><th class="num">Сума</th></tr></thead>
+      <tbody><tr th:each="s : ${sales.items()}"><td><a th:href="@{/sales/{id}(id=${s.id()})}" th:text="${s.id()}"></a></td><td class="nowrap" th:text="${@fmt.dateTime(s.soldAt())}"></td>
+        <td th:text="${s.eventTitle()}"></td><td><span th:text="${s.buyerName()}"></span><span class="sub" th:text="${s.buyerEmail()}"></span></td><td th:unless="${me.distributor}" th:text="${s.distributorName()}"></td>
+        <td class="num" th:text="${s.tickets()}"></td><td class="num" th:text="${@fmt.money(s.totalAmount())}"></td></tr></tbody></table></div>
+    <nav th:replace="~{fragments/parts :: pager(${sales}, ${eventId == null ? '/sales' : '/sales?eventId=' + eventId})}"></nav>
+  </section>
+</div>
+</body>
+</html>

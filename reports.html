@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div class="head" th:fragment="head(title, active)"><h1 th:text="${title}"></h1>
+  <div class="actions"><a class="btn sm" th:classappend="${active == 'events' ? '' : 'alt'}" th:href="@{/reports/events}">По събития</a>
+    <a class="btn sm" th:classappend="${active == 'distributors' ? '' : 'alt'}" th:href="@{/reports/distributors}" th:text="${me.distributor ? 'Моите продажби' : 'По разпространители'}"></a></div></div>
+<th:block th:fragment="period">
+  <div class="field"><label for="from">От дата</label><input id="from" type="date" name="from" th:value="${report != null ? report.from() : filter.from()}"></div>
+  <div class="field"><label for="to">До дата</label><input id="to" type="date" name="to" th:value="${report != null ? report.to() : filter.to()}"></div>
+  <div class="field"><label for="type">Вид събитие</label><select id="type" name="type"><option value="">Всички</option><option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.label}" th:selected="${t == filter.type()}"></option></select></div>
+</th:block>
+</body>
+</html>

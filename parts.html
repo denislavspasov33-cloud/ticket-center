@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<body>
+
+<!-- Поле във форма. Ползва се вътре в th:object. -->
+<div class="field" th:fragment="field(label, name, type, hint)">
+  <label th:for="${name}" th:text="${label}">Етикет</label>
+  <input th:type="${type}" th:id="${name}" th:field="*{__${name}__}"
+         th:errorclass="fieldError" th:attr="step=${type == 'number' ? '0.01' : null}">
+  <p class="hint" th:if="${hint}" th:text="${hint}"></p>
+  <span class="err-text" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}"></span>
+</div>
+
+<div class="field" th:fragment="textarea(label, name)">
+  <label th:for="${name}" th:text="${label}">Етикет</label>
+  <textarea th:id="${name}" th:field="*{__${name}__}"></textarea>
+  <span class="err-text" th:if="${#fields.hasErrors('__${name}__')}" th:errors="*{__${name}__}"></span>
+</div>
+
+<div class="msg err" role="alert" th:fragment="globalErrors" th:if="${#fields.hasGlobalErrors()}">
+  <div th:each="e : ${#fields.globalErrors()}" th:text="${e}"></div>
+</div>
+
+<span class="stars" th:fragment="rating(rating)" th:if="${rating.count() > 0}"
+      th:text="${'★ ' + @fmt.decimal(rating.average()) + ' (' + rating.count() + ')'}">★ 4,5 (12)</span>
+
+<!-- Полетата на профила - еднакви за администратора и за собственика. -->
+<th:block th:fragment="profileFields">
+  <div class="cols">
+    <div th:replace="~{:: field('Име и фамилия', 'fullName', 'text', null)}"></div>
+    <div th:replace="~{:: field('Имейл', 'email', 'email', null)}"></div>
+    <div th:replace="~{:: field('Телефон', 'phone', 'tel', null)}"></div>
+    <div th:replace="~{:: field('Град', 'city', 'text', null)}"></div>
+    <div th:replace="~{:: field('Фирма', 'companyName', 'text', null)}"></div>
+    <div th:replace="~{:: field('ЕИК', 'eik', 'text', null)}"></div>
+  </div>
+  <div th:replace="~{:: field('Хонорар, %', 'honorariumPercent', 'number', 'Процент от стойността на продадените билети. Важи за новите заявки.')}"></div>
+  <div th:replace="~{:: textarea('Описание', 'description')}"></div>
+</th:block>
+
+<nav class="pager" th:fragment="pager(page, url)" th:if="${page.totalPages() > 1}" aria-label="Страници">
+  <a class="btn alt sm" th:if="${page.hasPrevious()}" th:href="@{${url}(page=${page.page() - 1})}">Предишна</a>
+  <span th:unless="${page.hasPrevious()}"></span>
+  <span class="muted small" th:text="${'Страница ' + (page.page() + 1) + ' от ' + page.totalPages()}"></span>
+  <a class="btn alt sm" th:if="${page.hasNext()}" th:href="@{${url}(page=${page.page() + 1})}">Следваща</a>
+  <span th:unless="${page.hasNext()}"></span>
+</nav>
+
+<ul class="notes" th:fragment="notifications(items)">
+  <li th:each="n : ${items}" th:classappend="${n.read()} ? '' : 'unread'">
+    <form th:action="@{/notifications/{id}/open(id=${n.id()})}" method="post">
+      <button>
+        <span class="text" th:text="${n.message()}">Съобщение</span>
+        <span class="meta" th:text="${n.type().label + ' · ' + @fmt.dateTime(n.createdAt())}"></span>
+      </button>
+    </form>
+  </li>
+</ul>
+
+<table th:fragment="eventTable(events)">
+  <thead><tr><th>Събитие</th><th>Кога и къде</th><th>Статус</th><th class="num">Продадени</th><th>Запълване</th></tr></thead>
+  <tbody>
+    <tr th:each="e : ${events}">
+      <td><a th:href="@{/events/{id}(id=${e.id()})}" th:text="${e.title()}">Заглавие</a>
+        <span class="sub" th:text="${e.type().label + (me.organizer ? '' : ' · ' + e.organizerName())}"></span></td>
+      <td><span class="nowrap" th:text="${@fmt.dateTime(e.startsAt())}"></span>
+        <span class="sub" th:text="${e.venue() + ', ' + e.city()}"></span></td>
+      <td><span class="pill" th:classappend="${e.status()}" th:text="${e.status().label}"></span></td>
+      <td class="num" th:text="${@fmt.count(e.sold()) + ' / ' + @fmt.count(e.capacity())}"></td>
+      <td><div class="bar" role="img" th:attr="aria-label=${e.soldPercent() + ' %'}"><i th:style="${'width:' + e.soldPercent() + '%'}"></i></div>
+        <span class="sub" th:text="${e.soldPercent() + ' %'}"></span></td>
+    </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

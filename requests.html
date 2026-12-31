@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Заявки', 'requests', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1>Заявки за събития</h1>
+    <p class="sub">След като приемете заявка, събитието се появява в „Събития“ и можете да продавате билети.</p></div></div>
+  <section class="panel">
+    <p class="empty" th:if="${requests.isEmpty()}">Още нямате заявки.</p>
+    <div class="table-wrap" th:unless="${requests.isEmpty()}"><table>
+      <thead><tr><th>Събитие</th><th>Кога и къде</th><th class="num">Хонорар</th><th>Получена</th><th>Статус</th></tr></thead>
+      <tbody><tr th:each="r : ${requests}">
+        <td><a th:href="@{/events/{id}(id=${r.eventId()})}" th:text="${r.eventTitle()}"></a><span class="sub" th:text="${r.eventType().label + ' · ' + r.organizerName()}"></span></td>
+        <td><span class="nowrap" th:text="${@fmt.dateTime(r.eventStartsAt())}"></span><span class="sub" th:text="${r.eventCity()}"></span></td>
+        <td class="num" th:text="${@fmt.percent(r.honorariumPercent())}"></td>
+        <td class="nowrap" th:text="${@fmt.dateTime(r.createdAt())}"></td>
+        <td><form class="inline-form" th:if="${r.status().name() == 'PENDING' and r.eventStatus().name() == 'ACTIVE'}" th:action="@{/requests/{id}(id=${r.id()})}" method="post">
+            <button class="btn sm" name="accept" value="true">Приеми</button>
+            <button class="btn alt sm" name="accept" value="false">Откажи</button></form>
+          <span class="pill" th:unless="${r.status().name() == 'PENDING' and r.eventStatus().name() == 'ACTIVE'}" th:classappend="${r.status()}" th:text="${r.status().label}"></span></td>
+      </tr></tbody></table></div>
+  </section>
+</div>
+</body>
+</html>

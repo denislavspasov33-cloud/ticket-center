@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${client.companyName()}, 'users', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1 th:text="${client.companyName()}"></h1><p class="sub" th:text="${client.role().label + ' · ' + client.username() + (client.enabled() ? '' : ' · деактивиран')}"></p></div>
+    <form th:action="@{/admin/users/{id}/enabled(id=${client.id()})}" method="post"><button th:class="${client.enabled() ? 'btn danger' : 'btn'}" name="value" th:value="${!client.enabled()}" th:text="${client.enabled() ? 'Деактивирай профила' : 'Активирай профила'}"></button></form></div>
+  <section class="panel"><h2>Данни</h2><form class="stack" th:action="@{/admin/users/{id}(id=${client.id()})}" method="post" th:object="${form}" novalidate>
+    <div th:replace="~{fragments/parts :: globalErrors}"></div><th:block th:replace="~{fragments/parts :: profileFields}"/>
+    <div class="actions"><button class="btn">Запази</button><a class="btn alt" th:href="@{/admin/users}">Отказ</a></div></form></section>
+  <section class="panel"><h2>Нова парола</h2><form class="inline-form" th:action="@{/admin/users/{id}/password(id=${client.id()})}" method="post"><input name="newPassword" type="password" minlength="8" maxlength="72" autocomplete="new-password" required aria-label="Нова парола"><button class="btn alt">Смени паролата</button></form></section>
+</div>
+</body>
+</html>

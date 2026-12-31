@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Начало', 'home', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1 th:text="${'Здравейте, ' + me.fullName}">Здравейте</h1>
+    <div class="actions">
+      <a class="btn" th:if="${me.organizer}" th:href="@{/events/new}">Ново събитие</a>
+      <a class="btn" th:if="${me.admin}" th:href="@{/admin/users}">Управление на потребители</a>
+    </div></div>
+  <dl class="stats">
+    <div><dt>събития в продажба</dt><dd th:text="${@fmt.count(activeCount)}">0</dd></div>
+    <div><dt>билета за последните 30 дни</dt><dd th:text="${@fmt.count(monthTickets)}">0</dd></div>
+    <div><dt>стойност за 30 дни</dt><dd th:text="${@fmt.money(monthRevenue)}">0</dd></div>
+    <div th:if="${me.distributor and rating.count() > 0}"><dt th:text="${'рейтинг от ' + rating.count() + ' оценки'}"></dt><dd th:text="${@fmt.decimal(rating.average())}"></dd></div>
+    <div th:if="${me.admin}"><dt>организатори</dt><dd th:text="${organizerCount}">0</dd></div>
+    <div th:if="${me.admin}"><dt>разпространители</dt><dd th:text="${distributorCount}">0</dd></div>
+  </dl>
+  <section class="panel" th:if="${me.distributor and !pending.isEmpty()}">
+    <h2>Чакат вашия отговор</h2>
+    <div class="rec" th:each="r : ${pending}">
+      <p><a th:href="@{/events/{id}(id=${r.eventId()})}" th:text="${r.eventTitle()}"></a><br>
+        <span class="muted small" th:text="${@fmt.dateTime(r.eventStartsAt()) + ', ' + r.eventCity() + ' · ' + r.organizerName()}"></span></p>
+      <a class="btn alt sm" th:href="@{/requests}">Към заявките</a>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Предстоящи събития</h2>
+    <p class="empty" th:if="${events.isEmpty()}" th:text="${me.organizer ? 'Още нямате събития в продажба. Създайте първото.' : 'Няма събития в продажба.'}"></p>
+    <div class="table-wrap" th:unless="${events.isEmpty()}"><table th:replace="~{fragments/parts :: eventTable(${events})}"></table>
+      <p class="small" th:if="${activeCount > events.size()}"><a th:href="@{/events(status='ACTIVE')}">Всички събития в продажба</a></p></div>
+  </section>
+  <section class="panel" th:unless="${notifications.isEmpty()}">
+    <h2>Последни известия</h2>
+    <ul th:replace="~{fragments/parts :: notifications(${notifications})}"></ul>
+  </section>
+</div>
+</body>
+</html>

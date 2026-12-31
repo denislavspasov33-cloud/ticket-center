@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Продажба на билети', 'events', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1>Продажба на билети</h1>
+    <p class="sub"><a th:href="@{/events/{id}(id=${event.id()})}" th:text="${event.title()}"></a><span th:text="${' · ' + @fmt.dateTime(event.startsAt()) + ' · ' + event.venue() + ', ' + event.city()}"></span></p></div></div>
+  <form class="split" th:action="@{/events/{id}/sell(id=${event.id()})}" method="post" th:object="${form}" data-sale th:attr="data-limit=${seatMap.maxTicketsPerPerson()}" novalidate>
+    <section class="panel">
+      <div class="legend"><span><span class="seat"><span></span></span>свободно</span><span><span class="seat"><input type="checkbox" checked disabled tabindex="-1" aria-hidden="true"><span></span></span>избрано</span><span><span class="seat taken"><span></span></span>заето</span></div>
+      <p class="stage" th:text="${event.type().name() == 'CINEMA' ? 'Екран' : event.type().name() == 'SPORT' ? 'Терен' : 'Сцена'}">Сцена</p>
+      <div class="seat-block" th:each="c : ${seatMap.categories()}">
+        <header><h3 th:text="${c.name()}"></h3><span class="muted" th:text="${@fmt.money(c.price()) + ' · свободни ' + @fmt.count(c.free())}"></span></header>
+        <div class="seat-scroll" th:if="${c.seated()}">
+          <div class="seat-row" th:each="row : ${#numbers.sequence(1, c.rowCount())}"><span class="no" th:text="${'ред ' + row}"></span>
+            <th:block th:each="n : ${#numbers.sequence(1, c.seatsPerRow())}"><span class="seat taken" th:if="${c.isTaken(row, n)}"><span th:text="${n}" th:title="${'Ред ' + row + ', място ' + n + ' е заето'}"></span></span><span class="seat" th:unless="${c.isTaken(row, n)}"><input type="checkbox" name="seats" th:value="${c.id() + ':' + row + ':' + n}" th:checked="${form.hasSeat(c.id(), row, n)}" th:attr="data-price=${c.price()},data-label=${c.name() + ', ред ' + row + ', място ' + n},aria-label=${c.name() + ', ред ' + row + ', място ' + n}"><span th:text="${n}"></span></span></th:block></div>
+        </div>
+        <div class="field" th:unless="${c.seated()}"><label th:for="${'q' + c.id()}">Брой билети</label>
+          <input type="number" min="0" style="max-width:120px" th:id="${'q' + c.id()}" th:name="${'quantities[' + c.id() + ']'}" th:value="${form.quantities.get(c.id()) ?: 0}" data-quantity th:attr="data-price=${c.price()},data-label=${c.name()},max=${c.free()}"></div>
+      </div>
+    </section>
+    <section class="panel sticky">
+      <h2>Купувач</h2>
+      <div th:replace="~{fragments/parts :: globalErrors}"></div>
+      <div th:replace="~{fragments/parts :: field('Име и фамилия', 'buyerName', 'text', null)}"></div>
+      <div th:replace="~{fragments/parts :: field('Имейл', 'buyerEmail', 'email', 'По него се брои ограничението за билети на човек.')}"></div>
+      <div th:replace="~{fragments/parts :: field('Телефон', 'buyerPhone', 'tel', null)}"></div>
+      <p class="small muted" data-chosen aria-live="polite"></p>
+      <div class="total"><span>Билети: <span data-count>0</span></span><strong data-total>0,00 €</strong></div>
+      <p class="err-text" data-over hidden th:text="${'Ограничението е ' + @fmt.tickets(seatMap.maxTicketsPerPerson()) + ' на човек.'}"></p>
+      <button class="btn" type="submit" style="width:100%">Запиши продажбата</button>
+    </section>
+  </form>
+</div>
+</body>
+</html>

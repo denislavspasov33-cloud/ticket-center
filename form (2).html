@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page(${eventId == null ? 'Ново събитие' : 'Редакция на събитие'}, 'events', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1 th:text="${eventId == null ? 'Ново събитие' : 'Редакция на събитие'}"></h1></div>
+  <form th:action="${eventId == null ? '/events/new' : '/events/' + eventId + '/edit'}" method="post" th:object="${form}" novalidate>
+    <div th:replace="~{fragments/parts :: globalErrors}"></div>
+    <input type="hidden" th:field="*{version}">
+    <section class="panel">
+      <h2>Описание</h2>
+      <div th:replace="~{fragments/parts :: field('Заглавие', 'title', 'text', null)}"></div>
+      <div class="cols">
+        <div class="field"><label for="type">Вид</label>
+          <select id="type" th:field="*{type}" th:errorclass="fieldError"><option value="">Изберете</option><option th:each="t : ${eventTypes}" th:value="${t}" th:text="${t.label}"></option></select>
+          <span class="err-text" th:if="${#fields.hasErrors('type')}" th:errors="*{type}"></span></div>
+        <div th:replace="~{fragments/parts :: field('Начало', 'startsAt', 'datetime-local', null)}"></div>
+        <div th:replace="~{fragments/parts :: field('Град', 'city', 'text', null)}"></div>
+        <div th:replace="~{fragments/parts :: field('Място на провеждане', 'venue', 'text', null)}"></div>
+        <div th:replace="~{fragments/parts :: field('Адрес', 'address', 'text', null)}"></div>
+        <div class="field"><label for="max">Най-много билети на човек</label>
+          <input id="max" type="number" min="1" max="100" th:field="*{maxTicketsPerPerson}" th:errorclass="fieldError">
+          <span class="err-text" th:if="${#fields.hasErrors('maxTicketsPerPerson')}" th:errors="*{maxTicketsPerPerson}"></span></div>
+      </div>
+      <div th:replace="~{fragments/parts :: textarea('Описание за купувачите', 'description')}"></div>
+    </section>
+    <section class="panel">
+      <h2>Видове места и цени</h2>
+      <p class="muted small" th:if="${eventId != null}">За вид с продадени билети могат да се променят само името и цената.</p>
+      <span class="err-text" th:if="${#fields.hasErrors('categories')}" th:errors="*{categories}"></span>
+      <div data-categories>
+        <div class="category" th:each="c, i : *{categories}" th:attr="data-seated=${c.seated}">
+          <input type="hidden" th:field="*{categories[__${i.index}__].id}">
+          <div class="field"><label th:for="${'categories' + i.index + '.name'}">Име</label><input th:field="*{categories[__${i.index}__].name}" th:errorclass="fieldError">
+            <span class="err-text" th:if="${#fields.hasErrors('categories[__${i.index}__].name')}" th:errors="*{categories[__${i.index}__].name}"></span></div>
+          <div class="field"><label th:for="${'categories' + i.index + '.price'}">Цена, €</label><input type="number" step="0.01" min="0" th:field="*{categories[__${i.index}__].price}" th:errorclass="fieldError">
+            <span class="err-text" th:if="${#fields.hasErrors('categories[__${i.index}__].price')}" th:errors="*{categories[__${i.index}__].price}"></span></div>
+          <div class="field"><label th:for="${'categories' + i.index + '.seated'}">Места</label><select data-seated-choice th:field="*{categories[__${i.index}__].seated}"><option value="true">Номерирани</option><option value="false">Без номера</option></select></div>
+          <div class="field numbered"><label th:for="${'categories' + i.index + '.rowCount'}">Редове</label><input type="number" min="1" max="40" th:field="*{categories[__${i.index}__].rowCount}" th:errorclass="fieldError">
+            <span class="err-text" th:if="${#fields.hasErrors('categories[__${i.index}__].rowCount')}" th:errors="*{categories[__${i.index}__].rowCount}"></span></div>
+          <div class="field numbered"><label th:for="${'categories' + i.index + '.seatsPerRow'}">Места на ред</label><input type="number" min="1" max="40" th:field="*{categories[__${i.index}__].seatsPerRow}" th:errorclass="fieldError">
+            <span class="err-text" th:if="${#fields.hasErrors('categories[__${i.index}__].seatsPerRow')}" th:errors="*{categories[__${i.index}__].seatsPerRow}"></span></div>
+          <div class="field general"><label th:for="${'categories' + i.index + '.capacity'}">Общ брой</label><input type="number" min="1" th:field="*{categories[__${i.index}__].capacity}" th:errorclass="fieldError">
+            <span class="err-text" th:if="${#fields.hasErrors('categories[__${i.index}__].capacity')}" th:errors="*{categories[__${i.index}__].capacity}"></span></div>
+          <button type="button" class="btn alt sm remove">Премахни</button>
+        </div>
+      </div>
+      <button type="button" class="btn alt sm" data-add-category>Добави вид места</button>
+    </section>
+    <section class="panel">
+      <h2>Разпространители</h2>
+      <p class="muted small">Всеки избран получава заявка и започва да продава, след като я приеме.</p>
+      <span class="err-text" th:if="${#fields.hasErrors('distributorIds')}" th:errors="*{distributorIds}"></span>
+      <ul class="choices">
+        <li th:each="d : ${distributors}"><label><input type="checkbox" name="distributorIds" th:value="${d.id()}" th:checked="*{distributorIds != null and distributorIds.contains(__${d.id()}__L)}">
+          <span><strong th:text="${d.companyName()}"></strong> <span th:replace="~{fragments/parts :: rating(${d.rating()})}"></span><br>
+            <span class="muted small" th:text="${d.city() + ' · хонорар ' + @fmt.percent(d.honorariumPercent()) + (d.description() == null ? '' : ' · ' + d.description())}"></span></span></label></li>
+      </ul>
+      <p class="empty" th:if="${distributors.isEmpty()}">Няма активни разпространители. Администраторът трябва да създаде поне един.</p>
+    </section>
+    <div class="actions"><button class="btn" th:text="${eventId == null ? 'Създай събитието' : 'Запази промените'}"></button>
+      <a class="btn alt" th:href="${eventId == null ? '/events?status=ACTIVE' : '/events/' + eventId}">Отказ</a></div>
+  </form>
+  <template id="category-template">
+    <div class="category" data-seated="true">
+      <div class="field"><label for="categoriesN.name">Име</label><input id="categoriesN.name" name="categories[N].name"></div>
+      <div class="field"><label for="categoriesN.price">Цена, €</label><input id="categoriesN.price" name="categories[N].price" type="number" step="0.01" min="0"></div>
+      <div class="field"><label for="categoriesN.seated">Места</label><select data-seated-choice id="categoriesN.seated" name="categories[N].seated"><option value="true">Номерирани</option><option value="false">Без номера</option></select></div>
+      <div class="field numbered"><label for="categoriesN.rowCount">Редове</label><input id="categoriesN.rowCount" name="categories[N].rowCount" type="number" min="1" max="40"></div>
+      <div class="field numbered"><label for="categoriesN.seatsPerRow">Места на ред</label><input id="categoriesN.seatsPerRow" name="categories[N].seatsPerRow" type="number" min="1" max="40"></div>
+      <div class="field general"><label for="categoriesN.capacity">Общ брой</label><input id="categoriesN.capacity" name="categories[N].capacity" type="number" min="1"></div>
+      <button type="button" class="btn alt sm remove">Премахни</button>
+    </div>
+  </template>
+</div>
+</body>
+</html>

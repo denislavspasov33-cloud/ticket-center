@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Потребители', 'users', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1>Потребители</h1><div class="actions"><a class="btn" th:href="@{/admin/users/new(role='ORGANIZER')}">Нов организатор</a><a class="btn" th:href="@{/admin/users/new(role='DISTRIBUTOR')}">Нов разпространител</a></div></div>
+  <section class="panel" th:each="group : ${ {'organizers', 'distributors'} }" th:with="clients=${group == 'organizers' ? organizers : distributors}">
+    <h2 th:text="${group == 'organizers' ? 'Организатори' : 'Разпространители'}"></h2>
+    <p class="empty" th:if="${clients.isEmpty()}">Още няма създадени профили.</p>
+    <div class="table-wrap" th:unless="${clients.isEmpty()}"><table><thead><tr><th>Фирма</th><th>Потребител</th><th>Град</th><th class="num">Хонорар</th><th th:if="${group == 'distributors'}">Рейтинг</th><th>Състояние</th></tr></thead>
+      <tbody><tr th:each="c : ${clients}"><td><a th:href="@{/admin/users/{id}(id=${c.id()})}" th:text="${c.companyName()}"></a></td><td><span th:text="${c.username()}"></span><span class="sub" th:text="${c.fullName() + ' · ' + c.email()}"></span></td><td th:text="${c.city()}"></td><td class="num" th:text="${@fmt.percent(c.honorariumPercent())}"></td>
+        <td th:if="${group == 'distributors'}"><span th:replace="~{fragments/parts :: rating(${c.rating()})}"></span></td><td><span class="pill" th:classappend="${c.enabled() ? 'ACTIVE' : ''}" th:text="${c.enabled() ? 'Активен' : 'Деактивиран'}"></span></td></tr></tbody></table></div>
+  </section>
+</div>
+</body>
+</html>

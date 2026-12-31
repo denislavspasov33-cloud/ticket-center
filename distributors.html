@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Справка за разпространители', 'reports', ~{::#content})}">
+<body>
+<div id="content">
+  <div th:replace="~{fragments/reports :: head(${me.distributor ? 'Моите продажби' : 'Справка за разпространители'}, 'distributors')}"></div>
+  <form class="filters" method="get" th:action="@{/reports/distributors}"><th:block th:replace="~{fragments/reports :: period}"/>
+    <div class="field" th:unless="${me.distributor}"><label for="distributorId">Разпространител</label><select id="distributorId" name="distributorId"><option value="">Всички</option><option th:each="d : ${choices}" th:value="${d.id()}" th:text="${d.companyName()}" th:selected="${d.id() == filter.distributorId()}"></option></select></div>
+    <button class="btn">Покажи</button></form>
+  <p class="muted small" th:if="${report != null}">Периодът е по дата на продажбата. Отменените събития не се включват.</p>
+  <section class="panel" th:if="${report != null and report.sections().isEmpty()}"><p class="empty">Няма продажби в този период.</p></section>
+  <section class="panel" th:if="${report != null}" th:each="s : ${report?.sections()}">
+    <h2><a th:href="@{/distributors/{id}(id=${s.distributor().id()})}" th:text="${s.distributor().companyName()}"></a> <span th:replace="~{fragments/parts :: rating(${s.distributor().rating()})}"></span></h2>
+    <p class="muted small" th:text="${s.distributor().fullName() + ' · ' + s.distributor().city() + ' · ' + s.distributor().email() + (s.distributor().phone() == null ? '' : ' · ' + s.distributor().phone()) + ' · хонорар ' + @fmt.percent(s.distributor().honorariumPercent())}"></p>
+    <p class="empty" th:if="${s.rows().isEmpty()}">Няма продажби в този период.</p>
+    <div class="table-wrap" th:unless="${s.rows().isEmpty()}"><table><thead><tr><th>Вид събитие</th><th class="num">Събития</th><th class="num">Продадени билети</th><th class="num">Стойност</th><th class="num">Хонорар</th></tr></thead>
+      <tbody><tr th:each="r : ${s.rows()}"><td th:text="${r.type().label}"></td><td class="num" th:text="${r.events()}"></td><td class="num" th:text="${@fmt.count(r.tickets())}"></td><td class="num" th:text="${@fmt.money(r.revenue())}"></td><td class="num" th:text="${@fmt.money(r.honorarium())}"></td></tr></tbody>
+      <tfoot><tr><td colspan="2">Общо</td><td class="num" th:text="${@fmt.count(s.tickets())}"></td><td class="num" th:text="${@fmt.money(s.revenue())}"></td><td class="num" th:text="${@fmt.money(s.honorarium())}"></td></tr></tfoot></table></div>
+  </section>
+</div>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Разпространители', 'distributors', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><h1>Разпространители</h1></div>
+  <section class="panel">
+    <p class="empty" th:if="${distributors.isEmpty()}">Още няма разпространители. Създава ги администраторът.</p>
+    <div class="table-wrap" th:unless="${distributors.isEmpty()}"><table><thead><tr><th>Разпространител</th><th>Град</th><th>Рейтинг</th><th class="num">Хонорар</th><th>Контакт</th></tr></thead>
+    <tbody><tr th:each="d : ${distributors}"><td><a th:href="@{/distributors/{id}(id=${d.id()})}" th:text="${d.companyName()}"></a><span class="sub" th:text="${d.description()}"></span></td><td th:text="${d.city()}"></td>
+      <td><span th:replace="~{fragments/parts :: rating(${d.rating()})}"></span><span class="muted" th:if="${d.rating().count() == 0}">няма оценки</span></td>
+      <td class="num" th:text="${@fmt.percent(d.honorariumPercent())}"></td><td><span th:text="${d.fullName()}"></span><span class="sub" th:text="${d.email()}"></span></td></tr></tbody></table></div>
+  </section>
+</div>
+</body>
+</html>

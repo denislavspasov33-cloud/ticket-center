@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Профил', 'none', ~{::#content})}">
+<body>
+<div id="content">
+  <div class="head"><div><h1 th:text="${me.fullName}"></h1><p class="sub" th:text="${me.role.label + ' · ' + me.username}"></p></div></div>
+  <section class="panel" th:unless="${me.admin}">
+    <h2>Данни</h2>
+    <form class="stack" th:action="@{/profile}" method="post" th:object="${form}" novalidate>
+      <div th:replace="~{fragments/parts :: globalErrors}"></div>
+      <th:block th:replace="~{fragments/parts :: profileFields}"/>
+      <button class="btn">Запази</button>
+    </form>
+  </section>
+  <section class="panel" th:if="${me.distributor}">
+    <h2>Оценки от организатори <span th:replace="~{fragments/parts :: rating(${rating})}"></span></h2>
+    <p class="empty" th:if="${ratings.isEmpty()}">Още нямате оценки. Организаторите ги дават след края на събитието.</p>
+    <div class="table-wrap" th:unless="${ratings.isEmpty()}"><table><thead><tr><th>Събитие</th><th>Оценка</th><th>Коментар</th></tr></thead>
+      <tbody><tr th:each="r : ${ratings}"><td><span th:text="${r.eventTitle()}"></span><span class="sub" th:text="${r.organizerName()}"></span></td>
+        <td class="stars" th:text="${'★ ' + r.score()}"></td><td th:text="${r.comment()}"></td></tr></tbody></table></div>
+  </section>
+  <section class="panel">
+    <h2>Смяна на паролата</h2>
+    <form class="stack" th:action="@{/profile/password}" method="post">
+      <div class="cols">
+        <div class="field"><label for="currentPassword">Текуща парола</label><input id="currentPassword" name="currentPassword" type="password" autocomplete="current-password" required></div>
+        <div class="field"><label for="newPassword">Нова парола</label><input id="newPassword" name="newPassword" type="password" autocomplete="new-password" minlength="8" maxlength="72" required></div>
+      </div>
+      <button class="btn alt">Смени паролата</button>
+    </form>
+  </section>
+</div>
+</body>
+</html>

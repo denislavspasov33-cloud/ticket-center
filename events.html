@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org" th:replace="~{fragments/layout :: page('Справка за събития', 'reports', ~{::#content})}">
+<body>
+<div id="content">
+  <div th:replace="~{fragments/reports :: head('Справка за събития', 'events')}"></div>
+  <form class="filters" method="get" th:action="@{/reports/events}"><th:block th:replace="~{fragments/reports :: period}"/>
+    <div class="field"><label for="status">Статус</label><select id="status" name="status"><option value="">Всички</option><option th:each="s : ${eventStatuses}" th:value="${s}" th:text="${s.label}" th:selected="${s == filter.status()}"></option></select></div>
+    <button class="btn">Покажи</button></form>
+  <section class="panel" th:if="${report != null}">
+    <p class="empty" th:if="${report.rows().isEmpty()}">Няма събития с начало в този период.</p>
+    <th:block th:unless="${report.rows().isEmpty()}">
+    <p class="muted small" th:text="${me.distributor ? 'Продадените билети и приходът са само от вашите продажби. Отменените събития не влизат в общите суми.' : 'Отменените събития не влизат в общите суми.'}"></p>
+    <div class="table-wrap"><table><thead><tr><th>Дата</th><th>Събитие</th><th>Местоположение</th><th>Статус</th><th class="num">Продадени</th><th class="num">Приход</th><th class="num" th:text="${me.distributor ? 'Моят хонорар' : 'Хонорар разпр.'}"></th><th class="num" th:unless="${me.distributor}">Хонорар орг.</th></tr></thead>
+      <tbody><tr th:each="r : ${report.rows()}"><td class="nowrap" th:text="${@fmt.dateTime(r.startsAt())}"></td><td><a th:href="@{/events/{id}(id=${r.eventId()})}" th:text="${r.title()}"></a><span class="sub" th:text="${r.type().label + (me.organizer ? '' : ' · ' + r.organizerName())}"></span></td>
+        <td><span th:text="${r.venue()}"></span><span class="sub" th:text="${r.city()}"></span></td><td><span class="pill" th:classappend="${r.status()}" th:text="${r.status().label}"></span></td>
+        <td class="num"><span th:text="${@fmt.count(r.sold()) + ' / ' + @fmt.count(r.capacity())}"></span><span class="sub" th:text="${r.soldPercent() + ' %'}"></span></td><td class="num" th:text="${@fmt.money(r.revenue())}"></td>
+        <td class="num" th:text="${@fmt.money(r.distributorHonorarium())}"></td><td class="num" th:unless="${me.distributor}" th:text="${@fmt.money(r.organizerHonorarium())}"></td></tr></tbody>
+      <tfoot><tr><td colspan="4" th:text="${'Общо събития: ' + report.totals().events()}"></td><td class="num" th:text="${@fmt.count(report.totals().sold()) + ' / ' + @fmt.count(report.totals().capacity())}"></td><td class="num" th:text="${@fmt.money(report.totals().revenue())}"></td><td class="num" th:text="${@fmt.money(report.totals().distributorHonorarium())}"></td><td class="num" th:unless="${me.distributor}" th:text="${@fmt.money(report.totals().organizerHonorarium())}"></td></tr></tfoot></table></div></th:block>
+  </section>
+</div>
+</body>
+</html>

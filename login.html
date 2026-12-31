@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="bg" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Вход - Билетен център</title>
+  <link rel="icon" th:href="@{/favicon.svg}" type="image/svg+xml">
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body class="login">
+<form class="panel" th:action="@{/login}" method="post">
+  <h1 class="brand"><img th:src="@{/favicon.svg}" alt="">Билетен център</h1>
+  <div class="msg err" role="alert" th:if="${param.error}">Грешно име или парола, или профилът е деактивиран.</div>
+  <div class="msg ok" role="status" th:if="${param.logout}">Излязохте от системата.</div>
+  <div class="msg info" role="status" th:if="${param.expired}">Сесията е прекратена. Влезте отново.</div>
+  <div class="field"><label for="username">Потребителско име</label>
+    <input id="username" name="username" autocomplete="username" required autofocus></div>
+  <div class="field"><label for="password">Парола</label>
+    <input id="password" name="password" type="password" autocomplete="current-password" required></div>
+  <button class="btn">Вход</button>
+</form>
+</body>
+</html>
